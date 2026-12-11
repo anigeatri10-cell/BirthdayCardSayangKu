@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEVEL 19 UNLOCKED! Happy Birthday Sabda Ziyad Rashad 🕹️</title>
+    <!-- Memuat Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat Google Fonts: Press Start 2P & VT323 & Space Grotesk untuk nuansa Retro Arcade -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Memuat Canvas Confetti untuk efek ledakan pixel neon -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Memuat Tone.js untuk musik chiptune 8-bit ulang tahun -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        arcade: ['"Press Start 2P"', 'monospace'],
+                        retro: ['"VT323"', 'monospace'],
+                        body: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    animation: {
+                        'blink': 'blink 1s step-end infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'flicker': 'flicker 0.6s infinite alternate',
+                    },
+                    keyframes: {
+                        blink: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        flicker: {
+                            '0%': { transform: 'scale(1)' },
+                            '100%': { transform: 'scale(1.15)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #070514;
+            background-image:
+                linear-gradient(rgba(0, 243, 255, 0.07) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 0, 234, 0.07) 1px, transparent 1px);
+            background-size: 32px 32px;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Efek CRT Scanline halus khas layar arcade */
+        .crt-scanlines::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%);
+            z-index: 60;
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+
+        /* Border & Glow Neon Arcade */
+        .arcade-box-cyan {
+            background: rgba(13, 12, 34, 0.9);
+            border: 3px solid #00f3ff;
+            box-shadow: 0 0 18px rgba(0, 243, 255, 0.35), inset 0 0 12px rgba(0, 243, 255, 0.15);
+        }
+
+        .arcade-box-pink {
+            background: rgba(18, 10, 36, 0.92);
+            border: 3px solid #ff00ea;
+            box-shadow: 0 0 20px rgba(255, 0, 234, 0.35), inset 0 0 12px rgba(255, 0, 234, 0.15);
+        }
+
+        .arcade-box-yellow {
+            background: rgba(18, 16, 30, 0.92);
+            border: 3px solid #ffe600;
+            box-shadow: 0 0 18px rgba(255, 230, 0, 0.3);
+        }
+
+        .neon-text-cyan {
+            text-shadow: 0 0 8px rgba(0, 243, 255, 0.8), 0 0 20px rgba(0, 243, 255, 0.5);
+        }
+
+        .neon-text-pink {
+            text-shadow: 0 0 8px rgba(255, 0, 234, 0.8), 0 0 20px rgba(255, 0, 234, 0.5);
+        }
+
+        .neon-text-yellow {
+            text-shadow: 0 0 8px rgba(255, 230, 0, 0.85);
+        }
+
+        /* Tombol Arcade 3D Pixel */
+        .btn-arcade-start {
+            background: #00f3ff;
+            color: #070514;
+            box-shadow: 0 6px 0 #008b99, 0 0 22px rgba(0, 243, 255, 0.7);
+            transition: all 0.1s ease;
+        }
+        .btn-arcade-start:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #008b99, 0 0 12px rgba(0, 243, 255, 0.5);
+        }
+
+        .btn-arcade-pink {
+            background: #ff00ea;
+            color: #ffffff;
+            box-shadow: 0 5px 0 #99008c, 0 0 18px rgba(255, 0, 234, 0.6);
+            transition: all 0.1s ease;
+        }
+        .btn-arcade-pink:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #99008c;
+        }
+
+        /* Animasi objek pixel melayang ke atas */
+        @keyframes pixelRise {
+            0% { transform: translateY(105vh) scale(1); opacity: 1; }
+            100% { transform: translateY(-15vh) scale(1.1); opacity: 0.9; }
+        }
+
+        .pixel-powerup {
+            position: fixed;
+            bottom: -80px;
+            z-index: 45;
+            cursor: pointer;
+            user-select: none;
+            animation: pixelRise linear forwards;
+        }
+
+        /* Bingkai Kabinet Retro Arcade di Pinggiran Layar */
+        .arcade-outer-frame {
+            border: 4px solid #00f3ff;
+            box-shadow:
+                0 0 0 4px #070514,
+                0 0 0 8px #ff00ea,
+                0 0 35px rgba(0, 243, 255, 0.35),
+                inset 0 0 30px rgba(255, 0, 234, 0.18);
+            position: relative;
+        }
+
+        .frame-corner {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: #ffe600;
+            box-shadow: 0 0 10px #ffe600;
+            z-index: 25;
+        }
+    </style>
+</head>
+<body class="crt-scanlines min-h-screen relative selection:bg-fuchsia-500 selection:text-white p-2 sm:p-5">
+
+    <!-- Container Power-Up / Balon Pixel Terbang -->
+    <div id="powerupContainer"></div>
+
+    <!-- Notifikasi HUD Toast Arcade -->
+    <div id="arcadeToast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden arcade-box-yellow px-4 py-2.5 rounded-none flex items-center gap-3 shadow-2xl">
+        <span id="toastBadge" class="font-arcade text-[10px] bg-yellow-400 text-slate-950 px-2 py-1">1UP!</span>
+        <span id="toastMessage" class="font-retro text-xl sm:text-2xl text-yellow-300 tracking-wide">PESAN SISTEM</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LAYAR START ARCADE (TITLE SCREEN)                                     -->
+    <!-- ===================================================================== -->
+    <div id="startScreenOverlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#070514]/95 backdrop-blur-md transition-opacity duration-500">
+        <div class="arcade-box-cyan max-w-lg w-full p-6 sm:p-8 text-center relative">
+            <!-- Sudut Dekorasi Pixel -->
+            <div class="flex justify-between items-center font-arcade text-[10px] text-cyan-300 mb-6">
+                <span>1UP: SABDA</span>
+                <span class="text-yellow-300">HI-SCORE: 19000</span>
+                <span class="text-fuchsia-400">CREDIT 01</span>
+            </div>
+
+            <!-- Ikon Pixel Art Trofi / Joystick SVG -->
+            <div class="my-4 flex justify-center animate-float">
+                <svg class="w-24 h-24" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                    <!-- Hati Pixel Neon -->
+                    <rect x="2" y="2" width="3" height="1" fill="#ff00ea"/>
+                    <rect x="11" y="2" width="3" height="1" fill="#ff00ea"/>
+                    <rect x="1" y="3" width="5" height="1" fill="#ff00ea"/>
+                    <rect x="10" y="3" width="5" height="1" fill="#ff00ea"/>
+                    <rect x="1" y="4" width="14" height="3" fill="#ff00ea"/>
+                    <rect x="2" y="4" width="2" height="1" fill="#ffffff"/>
+                    <rect x="2" y="7" width="12" height="2" fill="#ff00ea"/>
+                    <rect x="3" y="9" width="10" height="2" fill="#ff00ea"/>
+                    <rect x="5" y="11" width="6" height="2" fill="#ff00ea"/>
+                    <rect x="7" y="13" width="2" height="2" fill="#ff00ea"/>
+                </svg>
+            </div>
+
+            <p class="font-retro text-2xl text-yellow-300 tracking-widest uppercase mb-1">
+                ★ SPECIAL BIRTHDAY QUEST ★
+            </p>
+            <h1 class="font-arcade text-lg sm:text-2xl text-cyan-300 neon-text-cyan leading-relaxed">
+                SABDA ZIYAD RASHAD
+            </h1>
+            <p class="font-arcade text-xs sm:text-sm text-fuchsia-400 neon-text-pink mt-2">
+                [ LEVEL 19 UNLOCKED ]
+            </p>
+
+            <!-- Progress Bar Loading Simulasi Game Jadul -->
+            <div class="mt-6 text-left">
+                <div class="flex justify-between font-arcade text-[9px] text-cyan-200 mb-1.5">
+                    <span>LOADING LOVE DATA...</span>
+                    <span id="loadingPercentText">100%</span>
+                </div>
+                <div class="w-full h-5 bg-slate-900 border-2 border-cyan-400 p-0.5">
+                    <div id="loadingBarFill" class="h-full bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-yellow-300 w-full transition-all duration-300"></div>
+                </div>
+            </div>
+
+            <button onclick="pressStartGame()" class="btn-arcade-start mt-7 w-full font-arcade text-xs sm:text-sm py-4 px-6 uppercase tracking-wider cursor-pointer">
+                ▶ PRESS START
+            </button>
+
+            <p class="font-arcade text-[9px] text-slate-400 mt-5 animate-blink">
+                INSERT LOVE COIN TO CONTINUE • BY GEA
+            </p>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- BINGKAI UTAMA RETRO ARCADE (CABINET FRAME)                            -->
+    <!-- ===================================================================== -->
+    <div class="arcade-outer-frame max-w-5xl mx-auto bg-[#070514]/85 backdrop-blur-sm my-2 sm:my-4">
+        <!-- Baut / Ornamen Pixel di Keempat Sudut Bingkai -->
+        <span class="frame-corner top-2 left-2"></span>
+        <span class="frame-corner top-2 right-2"></span>
+        <span class="frame-corner bottom-2 left-2"></span>
+        <span class="frame-corner bottom-2 right-2"></span>
+
+        <!-- Top Bezel Arcade Frame -->
+        <div class="bg-gradient-to-r from-cyan-500/20 via-fuchsia-500/20 to-cyan-500/20 border-b-2 border-cyan-400/60 py-2 px-6 flex items-center justify-between">
+            <span class="font-arcade text-[8px] sm:text-[10px] text-cyan-300 tracking-widest">★ ARCADE CABINET EDITION ★</span>
+            <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 bg-rose-500 inline-block"></span>
+                <span class="w-2.5 h-2.5 bg-yellow-400 inline-block"></span>
+                <span class="w-2.5 h-2.5 bg-emerald-400 inline-block"></span>
+            </div>
+        </div>
+
+        <!-- ARENA UTAMA RETRO ARCADE -->
+        <main class="relative z-10 max-w-4xl mx-auto px-4 py-6 sm:py-9 space-y-7">
+
+            <!-- Dekorasi Balon Pixel Art Mengambang di Sisi Judul -->
+            <div class="flex justify-between items-center px-2 -mb-4">
+                <!-- Balon Pixel Kiri (Cyan & Pink) -->
+                <div class="flex items-end gap-2 animate-float">
+                    <svg class="w-10 h-14" viewBox="0 0 10 14" shape-rendering="crispEdges">
+                        <rect x="3" y="0" width="4" height="1" fill="#00f3ff"/>
+                        <rect x="2" y="1" width="6" height="1" fill="#00f3ff"/>
+                        <rect x="1" y="2" width="8" height="4" fill="#00f3ff"/>
+                        <rect x="2" y="2" width="2" height="2" fill="#ffffff"/>
+                        <rect x="2" y="6" width="6" height="2" fill="#00f3ff"/>
+                        <rect x="4" y="8" width="2" height="1" fill="#00f3ff"/>
+                        <rect x="4" y="9" width="1" height="2" fill="#cbd5e1"/>
+                        <rect x="5" y="11" width="1" height="3" fill="#cbd5e1"/>
+                    </svg>
+                    <svg class="w-9 h-12" viewBox="0 0 10 14" shape-rendering="crispEdges">
+                        <rect x="3" y="0" width="4" height="1" fill="#ff00ea"/>
+                        <rect x="2" y="1" width="6" height="1" fill="#ff00ea"/>
+                        <rect x="1" y="2" width="8" height="4" fill="#ff00ea"/>
+                        <rect x="2" y="2" width="2" height="2" fill="#ffffff"/>
+                        <rect x="2" y="6" width="6" height="2" fill="#ff00ea"/>
+                        <rect x="4" y="8" width="2" height="1" fill="#ff00ea"/>
+                        <rect x="4" y="9" width="1" height="2" fill="#cbd5e1"/>
+                        <rect x="5" y="11" width="1" height="3" fill="#cbd5e1"/>
+                    </svg>
+                </div>
+
+                <span class="font-arcade text-[9px] text-yellow-300 hidden sm:inline animate-pulse">
+                    🎈 LEVEL 19 PARTY MODE 🎈
+                </span>
+
+                <!-- Balon Pixel Kanan (Yellow & Cyan) -->
+                <div class="flex items-end gap-2 animate-float" style="animation-delay: 0.8s;">
+                    <svg class="w-9 h-12" viewBox="0 0 10 14" shape-rendering="crispEdges">
+                        <rect x="3" y="0" width="4" height="1" fill="#ffe600"/>
+                        <rect x="2" y="1" width="6" height="1" fill="#ffe600"/>
+                        <rect x="1" y="2" width="8" height="4" fill="#ffe600"/>
+                        <rect x="2" y="2" width="2" height="2" fill="#ffffff"/>
+                        <rect x="2" y="6" width="6" height="2" fill="#ffe600"/>
+                        <rect x="4" y="8" width="2" height="1" fill="#ffe600"/>
+                        <rect x="4" y="9" width="1" height="2" fill="#cbd5e1"/>
+                        <rect x="5" y="11" width="1" height="3" fill="#cbd5e1"/>
+                    </svg>
+                    <svg class="w-10 h-14" viewBox="0 0 10 14" shape-rendering="crispEdges">
+                        <rect x="3" y="0" width="4" height="1" fill="#39ff14"/>
+                        <rect x="2" y="1" width="6" height="1" fill="#39ff14"/>
+                        <rect x="1" y="2" width="8" height="4" fill="#39ff14"/>
+                        <rect x="2" y="2" width="2" height="2" fill="#ffffff"/>
+                        <rect x="2" y="6" width="6" height="2" fill="#39ff14"/>
+                        <rect x="4" y="8" width="2" height="1" fill="#39ff14"/>
+                        <rect x="4" y="9" width="1" height="2" fill="#cbd5e1"/>
+                        <rect x="5" y="11" width="1" height="3" fill="#cbd5e1"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- TOP HUD BAR (STATUS PEMAIN & KONTROL CHIPTUNE) -->
+            <header class="arcade-box-cyan p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <span class="font-arcade text-[9px] text-yellow-300 tracking-wider">PLAYER 1 PROFILE</span>
+                    <h2 class="font-arcade text-xs sm:text-base text-cyan-300 neon-text-cyan mt-1">
+                        SABDA ZIYAD RASHAD
+                    </h2>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <span class="font-arcade text-[10px] bg-fuchsia-500/20 border-2 border-fuchsia-400 text-fuchsia-300 px-3 py-2">
+                        AGE: 19 Y.O
+                    </span>
+                    <button id="bgmToggleBtn" onclick="toggleChiptuneMusic()" class="btn-arcade-pink font-arcade text-[10px] px-3.5 py-2.5 cursor-pointer">
+                        ♪ BGM: OFF
+                    </button>
+                </div>
+            </header>
+
+            <!-- LEVEL UP PROGRESS BAR & STATS BAR -->
+            <section class="arcade-box-pink p-4 sm:p-5 space-y-3">
+                <div class="flex flex-wrap justify-between items-center gap-2 font-arcade text-[10px]">
+                    <span class="text-yellow-300">★ LEVEL UP! LVL 18 ➔ LVL 19 ★</span>
+                    <span class="text-cyan-300">EXP: 19000 / 19000 [MAX]</span>
+                </div>
+                <div class="w-full h-5 bg-slate-950 border-2 border-fuchsia-400 p-0.5">
+                    <div class="h-full bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-yellow-300 w-full"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 pt-1 font-retro text-lg sm:text-xl text-center">
+                    <div class="bg-slate-900/80 border border-cyan-500/40 py-1 text-cyan-300">HP: 9999/9999</div>
+                    <div class="bg-slate-900/80 border border-fuchsia-500/40 py-1 text-fuchsia-300">LOVE: ∞ (GEA)</div>
+                    <div class="bg-slate-900/80 border border-yellow-500/40 py-1 text-yellow-300">LUCK: +100%</div>
+                </div>
+            </section>
+
+            <!-- GRID UTAMA: KUE PIXEL INTERAKTIF & DIALOG UCAPAN GEA -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- KOLOM KIRI (5 KOLOM): KUE PIXEL & BINGKAI FOTO COUPLE -->
+                <div class="lg:col-span-5 space-y-6">
+                    <!-- KARTU KUE PIXEL -->
+                    <section class="arcade-box-cyan p-5 flex flex-col items-center text-center">
+                        <span class="font-arcade text-[10px] text-yellow-300 bg-yellow-400/10 border border-yellow-400/40 px-3 py-1">
+                            BONUS STAGE: MAKE A WISH
+                        </span>
+                        <p id="pixelCakePrompt" class="font-retro text-xl text-slate-300 mt-1.5">
+                            Make a wish, lalu tiup lilin pixel "19"!
+                        </p>
+
+                        <!-- Kue Ulang Tahun Pixel Art SVG -->
+                        <div class="my-4 relative cursor-pointer" onclick="blowPixelCandles()" title="Klik untuk meniup lilin!">
+                            <svg class="w-44 h-44 mx-auto" viewBox="0 0 24 24" shape-rendering="crispEdges">
+                                <!-- Api Lilin (Bisa Padam) -->
+                                <g id="pixelFlames" class="animate-flicker origin-center">
+                                    <rect x="8" y="2" width="2" height="2" fill="#ffe600"/>
+                                    <rect x="8" y="3" width="2" height="1" fill="#ff5500"/>
+                                    <rect x="14" y="2" width="2" height="2" fill="#ffe600"/>
+                                    <rect x="14" y="3" width="2" height="1" fill="#ff5500"/>
+                                </g>
+
+                                <!-- Lilin Angka 1 & 9 -->
+                                <rect x="8" y="5" width="2" height="4" fill="#00f3ff"/>
+                                <rect x="13" y="5" width="3" height="1" fill="#ff00ea"/>
+                                <rect x="13" y="6" width="1" height="1" fill="#ff00ea"/>
+                                <rect x="15" y="6" width="1" height="3" fill="#ff00ea"/>
+                                <rect x="13" y="7" width="3" height="1" fill="#ff00ea"/>
+                                <rect x="13" y="8" width="3" height="1" fill="#ff00ea"/>
+
+                                <!-- Krim Atas Kue -->
+                                <rect x="5" y="9" width="14" height="2" fill="#ffffff"/>
+                                <rect x="6" y="11" width="2" height="1" fill="#ffffff"/>
+                                <rect x="11" y="11" width="2" height="1" fill="#ffffff"/>
+                                <rect x="16" y="11" width="2" height="1" fill="#ffffff"/>
+
+                                <!-- Lapisan Kue Atas (Cyan Neon) -->
+                                <rect x="5" y="11" width="14" height="3" fill="#00f3ff"/>
+                                <rect x="7" y="12" width="1" height="1" fill="#ffe600"/>
+                                <rect x="12" y="12" width="1" height="1" fill="#ff00ea"/>
+                                <rect x="16" y="12" width="1" height="1" fill="#ffe600"/>
+
+                                <!-- Lapisan Kue Bawah (Magenta Neon) -->
+                                <rect x="3" y="14" width="18" height="5" fill="#ff00ea"/>
+                                <rect x="5" y="16" width="2" height="1" fill="#00f3ff"/>
+                                <rect x="11" y="16" width="2" height="1" fill="#ffe600"/>
+                                <rect x="17" y="16" width="2" height="1" fill="#00f3ff"/>
+
+                                <!-- Piring Kue -->
+                                <rect x="2" y="19" width="20" height="2" fill="#94a3b8"/>
+                                <rect x="4" y="21" width="16" height="1" fill="#475569"/>
+                            </svg>
+                        </div>
+
+                        <div class="w-full space-y-2.5">
+                            <button id="blowPixelBtn" onclick="blowPixelCandles()" class="btn-arcade-start w-full font-arcade text-[10px] py-3 px-4 cursor-pointer">
+                                💨 TIUP LILIN PIXEL
+                            </button>
+                            <button id="relightPixelBtn" onclick="relightPixelCandles()" class="hidden w-full bg-slate-800 border-2 border-cyan-400 text-cyan-300 font-arcade text-[10px] py-2.5 px-4 cursor-pointer">
+                                🔥 NYALAKAN LAGI
+                            </button>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="spawnPixelPowerups()" class="bg-slate-900 border-2 border-yellow-300 text-yellow-300 hover:bg-yellow-300/10 font-arcade text-[9px] py-2.5 px-2 cursor-pointer">
+                                    🎈 BALON PIXEL
+                                </button>
+                                <button onclick="collectLoveCoin()" class="btn-arcade-pink font-arcade text-[9px] py-2.5 px-2 cursor-pointer">
+                                    ♥ LOVE: <span id="loveCoinCount">0</span>
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- KARTU MEMORY SNAPSHOT: FOTO COUPLE SABDA & GEA -->
+                    <section class="arcade-box-yellow p-4 text-center relative">
+                        <div class="flex items-center justify-between font-arcade text-[9px] text-yellow-300 mb-2.5">
+                            <span>★ PLAYER 1 & 2 ★</span>
+                            <span class="text-fuchsia-400">MEMORY CARD</span>
+                        </div>
+
+                        <!-- Bingkai Foto Polaroid Neon Arcade -->
+                        <div class="relative bg-slate-950 p-2 border-2 border-cyan-400 shadow-[0_0_15px_rgba(0,243,255,0.25)] group">
+                            <div class="relative aspect-[4/5] w-full overflow-hidden bg-slate-900">
+                                <img id="couplePhotoImg"
+                                     src="WhatsApp Image 2026-12-11 at 21.52.30.jpeg"
+                                     alt="Sabda & Gea"
+                                     onerror="handlePhotoFallback(this)"
+                                     class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105">
+                                <!-- Overlay Garis CRT Halus pada Foto -->
+                                <div class="absolute inset-0 bg-gradient-to-t from-[#070514]/70 via-transparent to-transparent pointer-events-none"></div>
+                                <span class="absolute bottom-2 left-2 font-arcade text-[8px] bg-fuchsia-500/90 text-white px-2 py-1">
+                                    SABDA & GEA ♥
+                                </span>
+                            </div>
+
+                            <!-- Caption Polaroid Retro -->
+                            <div class="pt-2.5 pb-1 flex items-center justify-between px-1">
+                                <span class="font-retro text-lg text-cyan-300 tracking-wide">
+                                    "My Favorite Person ♡"
+                                </span>
+                                <label for="uploadCouplePhoto" class="font-arcade text-[8px] text-yellow-300 hover:text-white underline cursor-pointer" title="Ganti atau muat ulang foto dari perangkat">
+                                    [GANTI FOTO]
+                                </label>
+                                <input type="file" id="uploadCouplePhoto" accept="image/*" onchange="previewUploadedPhoto(event)" class="hidden">
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- KOLOM KANAN (7 KOLOM): DIALOG BOX PESAN UTAMA GEA -->
+                <section class="lg:col-span-7 arcade-box-pink p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b-2 border-fuchsia-500/40 pb-3">
+                        <span class="font-arcade text-[10px] sm:text-xs text-cyan-300">💬 MESSAGE FROM GEA</span>
+                        <span class="font-arcade text-[9px] text-yellow-300 animate-pulse">● PRIORITY</span>
+                    </div>
+
+                    <div class="font-body text-sm sm:text-base text-slate-100 leading-relaxed space-y-3.5">
+                        <p class="font-semibold text-cyan-300 text-base sm:text-lg">
+                            happy birthday, my favorite person ♡
+                        </p>
+
+                        <p>
+                            hari ini, orang yang aku sayang bertambah satu tahun usianya.
+                        </p>
+
+                        <p>
+                            aku harap di umur yang baru ini, kamu selalu punya banyak alasan untuk tersenyum, lebih banyak hal baik yang datang ke hidup kamu, dan selalu dikelilingi orang-orang yang tulus menyayangimu.
+                        </p>
+
+                        <p>
+                            terima kasih sudah hadir di hidup aku. terima kasih untuk hal-hal kecil yang mungkin kamu anggap biasa, tapi sebenarnya punya arti banyak buat aku. untuk obrolan kita, perhatian kamu, cara kamu bikin aku senang, bahkan hal-hal sederhana yang tanpa sadar jadi bagian favorit dari hari-hari aku.
+                        </p>
+
+                        <p>
+                            aku mungkin nggak selalu bisa jadi pacar yang sempurna, tapi aku harap kamu tahu kalau aku selalu ingin belajar jadi seseorang yang baik buat kamu. seseorang yang bisa kamu ajak cerita, tempat kamu pulang setelah hari yang melelahkan, dan orang yang tetap ada saat hidup nggak berjalan sesuai keinginan kamu.
+                        </p>
+
+                        <p>
+                            semoga semua hal yang sedang kamu usahakan bisa menemukan jalannya. semoga kamu selalu sehat, bahagia, dan nggak pernah kehilangan semangat untuk menjadi diri kamu sendiri.
+                        </p>
+
+                        <p>
+                            dan semoga, di banyak ulang tahun kamu berikutnya, aku masih punya kesempatan untuk ikut merayakannya. masih jadi orang yang kamu cari saat ingin berbagi cerita, masih bisa bikin kamu senyum dengan hal-hal kecil, dan masih jadi bagian dari banyak hal baik di hidup kamu.
+                        </p>
+
+                        <div class="bg-slate-900/90 border-l-4 border-cyan-400 p-3.5 mt-2">
+                            <p class="font-semibold text-fuchsia-300">
+                                happy birthday, sayangku.<br>
+                                i'm really happy that you exist, and even happier that i get to love you. ♡
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Tanda Tangan Pengirim -->
+                    <div class="pt-3 border-t-2 border-fuchsia-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <span class="font-arcade text-[9px] text-slate-400">SENDER ID:</span>
+                        <span class="font-arcade text-[10px] sm:text-xs text-yellow-300 neon-text-yellow">
+                            pacar tersayang kamu, Gea ♥
+                        </span>
+                    </div>
+                </section>
+            </div>
+
+            <!-- BONUS INVENTORY: 3 KOTAK HADIAH MISTERI -->
+            <section class="arcade-box-yellow p-5 sm:p-6 text-center">
+                <span class="font-arcade text-[10px] sm:text-xs text-yellow-300 neon-text-yellow">
+                    ★ MYSTERY ITEM BOXES • KLIK UNTUK KLAIM HADIAH ★
+                </span>
+                <p class="font-retro text-xl text-slate-300 mt-1 mb-5">
+                    Pilih dan buka ketiga kotak hadiah spesial dari pacar tersayang kamu, Gea!
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <button onclick="openArcadeChest(0, this)" class="bg-slate-900 border-3 border-cyan-400 hover:border-yellow-300 p-5 flex flex-col items-center justify-center min-h-[135px] transition cursor-pointer group">
+                        <span class="font-arcade text-2xl text-yellow-300 group-hover:scale-110 transition-transform">[ ? ]</span>
+                        <span class="font-arcade text-[10px] text-cyan-300 mt-3">KOTAK HADIAH #1</span>
+                        <span class="font-retro text-lg text-slate-400 mt-0.5">Klik untuk buka</span>
+                    </button>
+
+                    <button onclick="openArcadeChest(1, this)" class="bg-slate-900 border-3 border-fuchsia-400 hover:border-yellow-300 p-5 flex flex-col items-center justify-center min-h-[135px] transition cursor-pointer group">
+                        <span class="font-arcade text-2xl text-yellow-300 group-hover:scale-110 transition-transform">[ ? ]</span>
+                        <span class="font-arcade text-[10px] text-fuchsia-300 mt-3">KOTAK HADIAH #2</span>
+                        <span class="font-retro text-lg text-slate-400 mt-0.5">Klik untuk buka</span>
+                    </button>
+
+                    <button onclick="openArcadeChest(2, this)" class="bg-slate-900 border-3 border-emerald-400 hover:border-yellow-300 p-5 flex flex-col items-center justify-center min-h-[135px] transition cursor-pointer group">
+                        <span class="font-arcade text-2xl text-yellow-300 group-hover:scale-110 transition-transform">[ ? ]</span>
+                        <span class="font-arcade text-[10px] text-emerald-300 mt-3">KOTAK HADIAH #3</span>
+                        <span class="font-retro text-lg text-slate-400 mt-0.5">Klik untuk buka</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Bezel Arcade Frame -->
+        <footer class="bg-slate-950/90 border-t-2 border-fuchsia-500/50 py-3 px-6 text-center">
+            <p class="font-arcade text-[9px] text-cyan-300">
+                CRAFTED WITH ♥ BY PACAR TERSAYANG KAMU, GEA • HAPPY 19TH BIRTHDAY SABDA ZIYAD RASHAD
+            </p>
+        </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LOGIKA GAME RETRO ARCADE & CHIPTUNE 8-BIT SYNTHESIZER                 -->
+    <!-- ===================================================================== -->
+    <script>
+        let arePixelCandlesLit = true;
+        let loveCoins = 0;
+        let isChiptunePlaying = false;
+        let chiptuneTimer = null;
+        let chiptuneSynth = null;
+
+        const mysteryRewards = [
+            {
+                code: "COUPON #1",
+                title: "HUG VOUCHER",
+                desc: "Kupon pelukan sepuasnya, berlaku kapan pun kamu butuh pelukan dari aku."
+            },
+            {
+                code: "COUPON #2",
+                title: "100 KISSES COUPON 💋",
+                desc: "100 Kisses Coupon 💋"
+            },
+            {
+                code: "COUPON #3",
+                title: "SPECIAL KISS PASS",
+                desc: "Kiss Me 100 Times"
+            }
+        ];
+
+        const powerupNotes = [
+            "1UP! SEHAT SELALU SABDA!",
+            "+500 EXP! MAKIN BAHAGIA!",
+            "MAX LOVE DARI GEA ♥",
+            "CRITICAL HIT! HAPPY 19TH!",
+            "STAGE CLEAR! SEMOGA SUKSES!"
+        ];
+
+        /**
+         * Memperbarui pratinjau foto couple jika pengguna memilih file dari perangkat.
+         */
+        function previewUploadedPhoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById("couplePhotoImg").src = e.target.result;
+                showArcadeToast("SAVED!", "FOTO MEMORY CARD BERHASIL DIPERBARUI!");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /**
+         * Fallback tampilan jika file gambar lokal belum terhubung di pratinjau browser.
+         */
+        function handlePhotoFallback(imgElement) {
+            imgElement.onerror = null;
+            imgElement.src = "https://placehold.co/600x750/0d0c22/00f3ff?text=SABDA+%26+GEA+%E2%99%A5%0A(Klik+%5BGANTI+FOTO%5D)";
+        }
+
+        /**
+         * Menampilkan notifikasi HUD Arcade di atas layar.
+         */
+        let toastTimer = null;
+        function showArcadeToast(badge, text) {
+            const toast = document.getElementById("arcadeToast");
+            document.getElementById("toastBadge").textContent = badge;
+            document.getElementById("toastMessage").textContent = text;
+
+            toast.classList.remove("hidden");
+            if (toastTimer) clearTimeout(toastTimer);
+
+            toastTimer = setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 3000);
+        }
+
+        /**
+         * Memulai permainan/kartu ucapan dari layar PRESS START dan menyalakan musik chiptune.
+         */
+        async function pressStartGame() {
+            const overlay = document.getElementById("startScreenOverlay");
+            overlay.style.opacity = "0";
+            setTimeout(() => {
+                overlay.classList.add("hidden");
+            }, 450);
+
+            triggerArcadeConfetti();
+            spawnPixelPowerups();
+            showArcadeToast("STAGE 1", "HAPPY 19TH BIRTHDAY SABDA ZIYAD RASHAD!");
+
+            // Otomatis memulai musik ulang tahun 8-bit
+            if (!isChiptunePlaying) {
+                await toggleChiptuneMusic();
+            }
+        }
+
+        /**
+         * Meniup lilin kue ulang tahun pixel art.
+         */
+        function blowPixelCandles() {
+            if (!arePixelCandlesLit) return;
+            arePixelCandlesLit = false;
+
+            document.getElementById("pixelFlames").classList.add("hidden");
+            document.getElementById("blowPixelBtn").classList.add("hidden");
+            document.getElementById("relightPixelBtn").classList.remove("hidden");
+            document.getElementById("pixelCakePrompt").textContent = "YAY! Wish terkabul! Selamat ulang tahun ke-19 sayang! 🎉";
+
+            triggerArcadeConfetti();
+            spawnPixelPowerups();
+            showArcadeToast("WISH GRANTED", "SEMOGA SEMUA DOA SABDA TERKABUL!");
+        }
+
+        /**
+         * Menyalakan kembali api lilin pixel art.
+         */
+        function relightPixelCandles() {
+            arePixelCandlesLit = true;
+            document.getElementById("pixelFlames").classList.remove("hidden");
+            document.getElementById("blowPixelBtn").classList.remove("hidden");
+            document.getElementById("relightPixelBtn").classList.add("hidden");
+            document.getElementById("pixelCakePrompt").textContent = 'Make a wish, lalu tiup lilin pixel "19"!';
+            showArcadeToast("READY", "LILIN PIXEL MENYALA KEMBALI!");
+        }
+
+        /**
+         * Menambah skor koin cinta dari Gea.
+         */
+        function collectLoveCoin() {
+            loveCoins += 19;
+            document.getElementById("loveCoinCount").textContent = loveCoins;
+            triggerArcadeConfetti();
+            showArcadeToast("+19 LOVE", `TOTAL LOVE DARI GEA: ${loveCoins} PTS!`);
+        }
+
+        /**
+         * Memunculkan balon pixel art neon terbang yang bisa diklik/dipecahkan.
+         */
+        function spawnPixelPowerups() {
+            const container = document.getElementById("powerupContainer");
+            const colors = ["#00f3ff", "#ff00ea", "#ffe600", "#39ff14"];
+
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => {
+                    const color = colors[i % colors.length];
+                    const item = document.createElement("div");
+                    item.className = "pixel-powerup";
+                    item.style.left = `${Math.random() * 88 + 4}vw`;
+                    item.style.animationDuration = `${Math.random() * 2.5 + 4}s`;
+
+                    item.innerHTML = `
+                        <svg class="w-11 h-14 drop-shadow-[0_0_8px_${color}]" viewBox="0 0 10 14" shape-rendering="crispEdges">
+                            <rect x="3" y="0" width="4" height="1" fill="${color}"/>
+                            <rect x="2" y="1" width="6" height="1" fill="${color}"/>
+                            <rect x="1" y="2" width="8" height="4" fill="${color}"/>
+                            <rect x="2" y="2" width="2" height="2" fill="#ffffff"/>
+                            <rect x="2" y="6" width="6" height="2" fill="${color}"/>
+                            <rect x="4" y="8" width="2" height="1" fill="${color}"/>
+                            <rect x="4" y="9" width="1" height="2" fill="#cbd5e1"/>
+                            <rect x="5" y="11" width="1" height="3" fill="#cbd5e1"/>
+                        </svg>
+                    `;
+
+                    item.onclick = function() {
+                        const msg = powerupNotes[Math.floor(Math.random() * powerupNotes.length)];
+                        showArcadeToast("POP!", msg);
+                        item.remove();
+                    };
+
+                    container.appendChild(item);
+                    setTimeout(() => item.remove(), 6800);
+                }, i * 260);
+            }
+        }
+
+        /**
+         * Membuka salah satu dari 3 kotak hadiah misteri dari Gea.
+         */
+        function openArcadeChest(index, buttonEl) {
+            const reward = mysteryRewards[index];
+            buttonEl.className = "bg-slate-900/95 border-3 border-yellow-300 p-4 flex flex-col items-center justify-center min-h-[135px] shadow-[0_0_20px_rgba(255,230,0,0.3)]";
+            buttonEl.innerHTML = `
+                <span class="font-arcade text-[9px] text-yellow-300 bg-yellow-400/10 px-2 py-0.5">${reward.code}</span>
+                <span class="font-arcade text-[10px] text-cyan-300 mt-2">${reward.title}</span>
+                <p class="font-body text-xs text-slate-200 mt-1.5 leading-snug">${reward.desc}</p>
+            `;
+            triggerArcadeConfetti();
+            showArcadeToast("UNLOCKED!", `${reward.title} DIKLAIM!`);
+        }
+
+        /**
+         * Menembakkan ledakan konfeti warna neon arcade.
+         */
+        function triggerArcadeConfetti() {
+            if (typeof confetti === "function") {
+                confetti({
+                    particleCount: 65,
+                    spread: 75,
+                    origin: { y: 0.65 },
+                    colors: ["#00f3ff", "#ff00ea", "#ffe600", "#39ff14"]
+                });
+            }
+        }
+
+        /**
+         * Menyalakan atau mematikan musik ulang tahun 8-bit chiptune menggunakan Tone.js.
+         */
+        async function toggleChiptuneMusic() {
+            const btn = document.getElementById("bgmToggleBtn");
+
+            if (isChiptunePlaying) {
+                isChiptunePlaying = false;
+                if (chiptuneTimer) clearTimeout(chiptuneTimer);
+                btn.textContent = "♪ BGM: OFF";
+                showArcadeToast("MUTE", "MUSIK 8-BIT DIMATIKAN");
+                return;
+            }
+
+            try {
+                await Tone.start();
+                if (Tone.context.state !== "running") {
+                    await Tone.context.resume();
+                }
+
+                if (!chiptuneSynth) {
+                    chiptuneSynth = new Tone.Synth({
+                        oscillator: { type: "square" },
+                        envelope: { attack: 0.02, decay: 0.1, sustain: 0.3, release: 0.2 }
+                    }).toDestination();
+                    chiptuneSynth.volume.value = -6;
+                }
+
+                isChiptunePlaying = true;
+                btn.textContent = "♪ BGM: ON";
+                showArcadeToast("8-BIT BGM", "MEMUTAR LAGU ULANG TAHUN!");
+
+                const happyBirthdayMelody = [
+                    { note: "C4", dur: 0.35 }, { note: "C4", dur: 0.25 }, { note: "D4", dur: 0.6 }, { note: "C4", dur: 0.6 }, { note: "F4", dur: 0.6 }, { note: "E4", dur: 1.1 },
+                    { note: "C4", dur: 0.35 }, { note: "C4", dur: 0.25 }, { note: "D4", dur: 0.6 }, { note: "C4", dur: 0.6 }, { note: "G4", dur: 0.6 }, { note: "F4", dur: 1.1 },
+                    { note: "C4", dur: 0.35 }, { note: "C4", dur: 0.25 }, { note: "C5", dur: 0.6 }, { note: "A4", dur: 0.6 }, { note: "F4", dur: 0.6 }, { note: "E4", dur: 0.6 }, { note: "D4", dur: 1.1 },
+                    { note: "Bb4", dur: 0.35 }, { note: "Bb4", dur: 0.25 }, { note: "A4", dur: 0.6 }, { note: "F4", dur: 0.6 }, { note: "G4", dur: 0.6 }, { note: "F4", dur: 1.2 }
+                ];
+
+                let noteIndex = 0;
+                function playNextNote() {
+                    if (!isChiptunePlaying) return;
+                    const current = happyBirthdayMelody[noteIndex];
+                    chiptuneSynth.triggerAttackRelease(current.note, current.dur * 0.85);
+                    noteIndex = (noteIndex + 1) % happyBirthdayMelody.length;
+                    chiptuneTimer = setTimeout(playNextNote, current.dur * 650);
+                }
+
+                playNextNote();
+            } catch (err) {
+                console.error("Audio error:", err);
+                showArcadeToast("AUDIO", "KLIK SEKALI LAGI UNTUK SUARA");
+            }
+        }
+    </script>
+</body>
+</html>
